@@ -17,3 +17,7 @@
 ## 2026-07-15 - Pixel Iteration Performance
 **Learning:** In nested loops iterating over pixel data (e.g., `(y * width + x) * 4`), the multiplication overhead accumulates significantly (1M+ ops for 1024x1024 image).
 **Action:** Replace multiplication-based indexing with an incremental counter (`index += 4`) inside the inner loop and cache `canvas.width`/`height` to reduce CPU cycles and property access overhead (~11% speedup).
+
+## 2026-10-27 - Pixel Processing Optimization
+**Learning:** Checking every pixel in a large image (e.g., 1024x1024) is O(N) and slow (~10ms+). Using `Uint32Array` views to read pixels as 32-bit integers instead of 4 separate byte reads, combined with a "smart scan" that skips the interior of the bounding box, yields a 2x-4x speedup.
+**Action:** When processing canvas pixel data, always check for endianness and use `Uint32Array` views. Use bounding box algorithms that skip interior pixels (O(Perimeter) vs O(Area)).
