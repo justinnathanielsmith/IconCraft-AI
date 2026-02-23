@@ -17,3 +17,8 @@
 **Vulnerability:** The application was using a weak local sanitization function (`sanitizePromptInput`) instead of the robust exported `sanitizeInput`. This left the application vulnerable to prompt injection via triple quotes.
 **Learning:** Having multiple sanitization functions leads to confusion and potential use of the weaker one. Centralize security logic.
 **Prevention:** Remove redundant/weak security functions. Enforce use of a single, robust, tested security utility.
+
+## 2026-03-05 - Unsanitized Style Description Injection
+**Vulnerability:** The `styleDescription` user input was sanitized for one usage but passed raw to `getStyleDetails`, which then interpolated it into the LLM prompt instructions via a default fallback mechanism. This allowed prompt injection by breaking out of the quoted string context.
+**Learning:** Partial sanitization is dangerous. Ensure that *all* paths where user input is used are sanitized, especially when passing data to helper functions that might use it in unsafe ways (like string interpolation).
+**Prevention:** Sanitize inputs as early as possible and pass the sanitized version downstream. Audit helper functions to ensure they handle input safely or expect sanitized input.

@@ -91,6 +91,12 @@ export const sanitizeInput = (input: string): string => {
   // 5. Escape double quotes for additional safety
   sanitized = sanitized.replace(/"/g, '\\"');
 
+  // 6. Escape backticks to prevent code execution in LLM contexts
+  sanitized = sanitized.replace(/`/g, '\\`');
+
+  // 7. Escape template literal interpolation start
+  sanitized = sanitized.replace(/\${/g, '\\${');
+
   return sanitized.trim();
 };
 
@@ -116,7 +122,7 @@ export const generateAppIcon = async (
     const sanitizedStyle = sanitizeInput(String(style));
 
     // Use sanitized style for details lookup (enum values are safe from sanitization)
-    const styleInstructions = getStyleDetails(style);
+    const styleInstructions = getStyleDetails(sanitizedStyle as IconStyle);
 
     const textPrompt = `
       Design a professional, high-end mobile application icon optimized for iOS, Android Adaptive Icons, and Android Splash Screens.
