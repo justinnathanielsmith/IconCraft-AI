@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Scissors, Maximize, Eraser, Check, X, RefreshCw, Palette, Crop, Sun, Contrast, Droplets, Undo2, Redo2, RotateCcw } from 'lucide-react';
+import { Scissors, Maximize, Eraser, Check, X, RefreshCw, Palette, Crop, Sun, Contrast, Droplets, Undo2, Redo2, RotateCcw, AlertCircle } from 'lucide-react';
 import { editIconBackground } from '../services/geminiService';
 
 interface IconEditorProps {
@@ -21,6 +21,7 @@ const PRESETS = ['#0f172a', '#ffffff', '#000000', '#6366f1', '#10b981', '#f43f5e
 
 export const IconEditor: React.FC<IconEditorProps> = React.memo(({ imageUrl, onSave, onCancel }) => {
   const [isProcessing, setIsProcessing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   
   // Current active state
   const [currentState, setCurrentState] = useState<EditorState>({
@@ -150,10 +151,11 @@ export const IconEditor: React.FC<IconEditorProps> = React.memo(({ imageUrl, onS
   const handleAutoCrop = () => {
     const img = imgRef.current;
     if (!img) return;
+    setError(null);
 
     const bounds = getTightBounds(img);
     if (!bounds) {
-      alert("Could not detect clear icon boundaries.");
+      setError("Could not detect clear icon boundaries.");
       return;
     }
 
@@ -178,12 +180,13 @@ export const IconEditor: React.FC<IconEditorProps> = React.memo(({ imageUrl, onS
 
   const handleRemoveBackground = async () => {
     setIsProcessing(true);
+    setError(null);
     try {
       const result = await editIconBackground(imageUrl);
       onSave(result);
     } catch (err) {
       console.error(err);
-      alert("Background removal failed. Please try again.");
+      setError("Background removal failed. Please try again.");
     } finally {
       setIsProcessing(false);
     }
@@ -243,6 +246,16 @@ export const IconEditor: React.FC<IconEditorProps> = React.memo(({ imageUrl, onS
           </button>
         </div>
       </div>
+
+      {error && (
+        <div role="alert" className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 flex items-center gap-3 text-red-400 text-sm mb-4 animate-fade-in">
+          <AlertCircle size={16} className="flex-shrink-0" />
+          <span className="flex-grow">{error}</span>
+          <button onClick={() => setError(null)} className="text-red-400/70 hover:text-red-400" aria-label="Dismiss error">
+             <X size={14} />
+          </button>
+        </div>
+      )}
 
       <div 
         className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-2xl border border-slate-800 flex items-center justify-center transition-colors duration-300"
