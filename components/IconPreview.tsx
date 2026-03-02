@@ -194,16 +194,16 @@ Thank you for using IconCraft AI!`;
             <button
               onClick={handleDownloadAll}
               disabled={isZipping}
-              className="flex items-center gap-3 px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-full transition-all disabled:opacity-50 shadow-xl shadow-indigo-500/20 active:scale-95 group"
+              className="flex items-center gap-3 px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-full transition-all disabled:opacity-50 shadow-xl shadow-indigo-500/20 active:scale-95 group focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
             >
               {isZipping ? <Loader2 size={20} className="animate-spin" /> : <Archive size={20} className="group-hover:rotate-12 transition-transform" />}
-              Download All Formats (.zip)
+              {isZipping ? 'Preparing Download...' : 'Download All Formats (.zip)'}
             </button>
             <button
               onClick={handleCopy}
-              className="bg-slate-700 hover:bg-slate-600 text-white p-4 rounded-full transition-all shadow-xl shadow-slate-900/20 active:scale-95 flex items-center justify-center"
-              aria-label="Copy image to clipboard"
-              title="Copy image to clipboard"
+              className="bg-slate-700 hover:bg-slate-600 text-white p-4 rounded-full transition-all shadow-xl shadow-slate-900/20 active:scale-95 flex items-center justify-center focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+              aria-label={copied ? "Copied to clipboard" : "Copy image to clipboard"}
+              title={copied ? "Copied to clipboard" : "Copy image to clipboard"}
             >
               {copied ? <Check size={20} className="text-emerald-400" /> : <Copy size={20} />}
             </button>
