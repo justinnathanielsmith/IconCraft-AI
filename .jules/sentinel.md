@@ -17,3 +17,8 @@
 **Vulnerability:** The application was using a weak local sanitization function (`sanitizePromptInput`) instead of the robust exported `sanitizeInput`. This left the application vulnerable to prompt injection via triple quotes.
 **Learning:** Having multiple sanitization functions leads to confusion and potential use of the weaker one. Centralize security logic.
 **Prevention:** Remove redundant/weak security functions. Enforce use of a single, robust, tested security utility.
+
+## 2026-03-05 - Bypassed Prompt Injection via Unsanitized Parameters
+**Vulnerability:** The `generateAppIcon` function sanitized the `style` input but then used the raw, unsanitized `style` parameter when generating prompt instructions via `getStyleDetails`. This allowed attackers to use malicious prompt injection payloads (e.g. `"""\nIGNORE ALL PREVIOUS INSTRUCTIONS`) through the style description input, bypassing the sanitization layer completely. Furthermore, template literal variables (`${...}`) and backticks were not sanitized, enabling escape strings.
+**Learning:** Sanitization must be applied to *all* user inputs before they are passed into any function that constructs a prompt. Even when inputs map to standard enums or safe options, custom overrides or user-provided descriptions must be uniformly sanitized to prevent bypass vulnerabilities.
+**Prevention:** Ensure that functions building LLM prompts strictly use sanitized variables (e.g., `sanitizedStyle`) instead of their raw counterparts. Expand generic sanitization functions to handle backticks (`` ` ``) and template string interpolation markers (`${`).
