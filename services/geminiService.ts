@@ -116,7 +116,7 @@ export const generateAppIcon = async (
     const sanitizedStyle = sanitizeInput(String(style));
 
     // Use sanitized style for details lookup (enum values are safe from sanitization)
-    const styleInstructions = getStyleDetails(style);
+    const styleInstructions = getStyleDetails(sanitizedStyle as IconStyle);
 
     const textPrompt = `
       Design a professional, high-end mobile application icon optimized for iOS, Android Adaptive Icons, and Android Splash Screens.
