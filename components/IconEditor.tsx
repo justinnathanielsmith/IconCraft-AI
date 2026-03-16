@@ -225,20 +225,22 @@ export const IconEditor: React.FC<IconEditorProps> = React.memo(({ imageUrl, onS
           <button 
             onClick={handleUndo} 
             disabled={historyIndex <= 0}
-            className="p-2 hover:bg-slate-800 rounded-lg text-slate-400 disabled:opacity-30 transition-colors"
+            className="p-2 hover:bg-slate-800 rounded-lg text-slate-400 disabled:opacity-30 transition-colors focus-visible:ring-2 outline-none"
             title="Undo (Ctrl+Z)"
+            aria-label="Undo"
           >
             <Undo2 size={18} />
           </button>
           <button 
             onClick={handleRedo} 
             disabled={historyIndex >= history.length - 1}
-            className="p-2 hover:bg-slate-800 rounded-lg text-slate-400 disabled:opacity-30 transition-colors"
+            className="p-2 hover:bg-slate-800 rounded-lg text-slate-400 disabled:opacity-30 transition-colors focus-visible:ring-2 outline-none"
             title="Redo (Ctrl+Y)"
+            aria-label="Redo"
           >
             <Redo2 size={18} />
           </button>
-          <button onClick={onCancel} className="p-2 text-slate-500 hover:text-white transition-colors">
+          <button onClick={onCancel} className="p-2 text-slate-500 hover:text-white transition-colors focus-visible:ring-2 outline-none" title="Cancel editing" aria-label="Cancel editing">
             <X size={20} />
           </button>
         </div>
@@ -462,9 +464,9 @@ export const IconEditor: React.FC<IconEditorProps> = React.memo(({ imageUrl, onS
               saturation: 100,
             });
           }}
-          className="w-full flex items-center justify-center gap-2 py-2 px-4 bg-slate-900 border border-slate-800 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-300 transition-all"
+          className="w-full flex items-center justify-center gap-2 py-2 px-4 bg-slate-900 border border-slate-800 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-300 transition-all focus-visible:ring-2 outline-none"
         >
-          <Maximize size={14} />
+          <RotateCcw size={14} />
           Reset All Adjustments
         </button>
       </div>

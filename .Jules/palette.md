@@ -9,3 +9,7 @@
 ## 2025-05-02 - Slider Precision and Reset UX
 **Learning:** Standard range sliders lack precision for returning to default values, which can be frustrating for users making fine adjustments (like brightness/contrast).
 **Action:** When using range sliders for image adjustments, always include a way to reset the specific parameter to its default value (e.g., a small reset button next to the value) to improve control and user confidence.
+
+## 2025-05-02 - Icon-Only Header Controls in Editors
+**Learning:** Icon-only controls in the header of editor components (like Undo, Redo, Cancel) often lack explicit `aria-label`s and keyboard focus styles (`focus-visible:ring-2 outline-none`), making them inaccessible to screen readers and keyboard users.
+**Action:** Always add `aria-label` and `focus-visible:ring-2 outline-none` to icon-only buttons, especially in editor controls, to ensure they are accessible.
