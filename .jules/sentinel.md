@@ -17,3 +17,8 @@
 **Vulnerability:** The application was using a weak local sanitization function (`sanitizePromptInput`) instead of the robust exported `sanitizeInput`. This left the application vulnerable to prompt injection via triple quotes.
 **Learning:** Having multiple sanitization functions leads to confusion and potential use of the weaker one. Centralize security logic.
 **Prevention:** Remove redundant/weak security functions. Enforce use of a single, robust, tested security utility.
+
+## 2026-03-16 - Sanitization Bypass via Lookup Functions
+**Vulnerability:** Even though user input for `style` was sanitized, the raw, unsanitized `style` parameter was passed into `getStyleDetails(style)`, which interpolated the raw value into the final LLM prompt. This effectively bypassed the sanitization logic.
+**Learning:** Sanitizing inputs is not enough if the original, unsanitized variables are still used in downstream functions or template interpolations. Every path from input to prompt must use the sanitized variant.
+**Prevention:** Once an input is sanitized, the original unsanitized variable should ideally not be used in any logic that constructs the final prompt or query. Use the sanitized variable exclusively for downstream string formatting.
