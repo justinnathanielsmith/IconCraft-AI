@@ -36,9 +36,9 @@ export const IconPreview: React.FC<IconPreviewProps> = React.memo(({ icon }) => 
     }
   };
 
-  const generateAsset = async (targetFormat: FileFormat, img: HTMLImageElement): Promise<{ dataUrl: string, filename: string }> => {
-    let downloadUrl = icon.imageUrl;
+  const generateAsset = async (targetFormat: FileFormat, img: HTMLImageElement): Promise<{ blob: Blob | null, filename: string }> => {
     let filename = `iconcraft-${icon.id}.${targetFormat === 'LINUX' ? 'png' : targetFormat.toLowerCase()}`;
+    let resultBlob: Blob | null = null;
 
     if (targetFormat === 'JPG') {
       const canvas = document.createElement('canvas');
@@ -49,7 +49,7 @@ export const IconPreview: React.FC<IconPreviewProps> = React.memo(({ icon }) => 
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0);
-        downloadUrl = canvas.toDataURL('image/jpeg', 0.9);
+        resultBlob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
       }
     } else if (targetFormat === 'WEBP') {
       const canvas = document.createElement('canvas');
@@ -58,12 +58,11 @@ export const IconPreview: React.FC<IconPreviewProps> = React.memo(({ icon }) => 
       const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.drawImage(img, 0, 0);
-        downloadUrl = canvas.toDataURL('image/webp', 0.9);
+        resultBlob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/webp', 0.9));
       }
     } else if (targetFormat === 'SVG') {
       const svgBody = `<svg xmlns="http://www.w3.org/2000/svg" width="${img.width}" height="${img.height}" viewBox="0 0 ${img.width} ${img.height}"><image href="${icon.imageUrl}" width="${img.width}" height="${img.height}" /></svg>`;
-      const blob = new Blob([svgBody], { type: 'image/svg+xml;charset=utf-8' });
-      downloadUrl = URL.createObjectURL(blob);
+      resultBlob = new Blob([svgBody], { type: 'image/svg+xml;charset=utf-8' });
     } else if (targetFormat === 'LINUX') {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
@@ -71,7 +70,7 @@ export const IconPreview: React.FC<IconPreviewProps> = React.memo(({ icon }) => 
       const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.drawImage(img, 0, 0, 512, 512);
-        downloadUrl = canvas.toDataURL('image/png');
+        resultBlob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
         filename = `LinuxIcon.png`;
       }
     } else if (targetFormat === 'ICO') {
@@ -81,7 +80,7 @@ export const IconPreview: React.FC<IconPreviewProps> = React.memo(({ icon }) => 
       const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.drawImage(img, 0, 0, 256, 256);
-        downloadUrl = canvas.toDataURL('image/png');
+        resultBlob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
         filename = `WindowsIcon.ico`;
       }
     } else if (targetFormat === 'ICNS') {
@@ -91,12 +90,15 @@ export const IconPreview: React.FC<IconPreviewProps> = React.memo(({ icon }) => 
       const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.drawImage(img, 0, 0, 1024, 1024);
-        downloadUrl = canvas.toDataURL('image/png');
+        resultBlob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
         filename = `MacosIcon.icns`;
       }
+    } else if (targetFormat === 'PNG') {
+      const response = await fetch(icon.imageUrl);
+      resultBlob = await response.blob();
     }
 
-    return { dataUrl: downloadUrl, filename };
+    return { blob: resultBlob, filename };
   };
 
   const generateReadme = () => {
@@ -136,19 +138,10 @@ Thank you for using IconCraft AI!`;
       const formats: FileFormat[] = ['PNG', 'JPG', 'WEBP', 'SVG', 'LINUX', 'ICO', 'ICNS'];
       
       const generationPromises = formats.map(async (f) => {
-        const { dataUrl, filename } = await generateAsset(f, img);
-        let content: any;
-        
-        if (f === 'SVG') {
-          const response = await fetch(dataUrl);
-          content = await response.blob();
-          URL.revokeObjectURL(dataUrl);
-        } else {
-          const base64Data = dataUrl.split(',')[1];
-          content = base64Data;
+        const { blob, filename } = await generateAsset(f, img);
+        if (blob) {
+          zip.file(filename, blob);
         }
-        
-        zip.file(filename, content, { base64: f !== 'SVG' });
       });
 
       await Promise.all(generationPromises);
