@@ -18,49 +18,85 @@ const getAiClient = () => {
   return ai;
 };
 
-const getStyleDetails = (style: IconStyle): string => {
-  // Group styles to provide specific aesthetic guidance
-  if (style === IconStyle.MINIMALIST || style === IconStyle.CORPORATE) {
-    return `
+const STYLE_DETAILS_MAP = new Map<IconStyle, string>([
+  [IconStyle.MINIMALIST, `
     - COLOR PALETTE: Strictly limited to 2-3 main colors. Use bold, flat colors or very subtle gradients. High contrast between subject and background.
     - COMPOSITION: Utilize negative space effectively. Reduce complex shapes to their simplest geometric forms.
-    - TEXTURE: Matte, flat, no noise. Clean lines.`;
-  }
-  if (style === IconStyle.NEUMORPHIC || style === IconStyle.CLAYMORPHIC) {
-    return `
+    - TEXTURE: Matte, flat, no noise. Clean lines.`],
+  [IconStyle.CORPORATE, `
+    - COLOR PALETTE: Strictly limited to 2-3 main colors. Use bold, flat colors or very subtle gradients. High contrast between subject and background.
+    - COMPOSITION: Utilize negative space effectively. Reduce complex shapes to their simplest geometric forms.
+    - TEXTURE: Matte, flat, no noise. Clean lines.`],
+  [IconStyle.NEUMORPHIC, `
     - COLOR PALETTE: Soft pastels, off-whites, or low-saturation greys. Low contrast between elements.
     - COMPOSITION: Focus on soft shadows (inner and outer) to create depth (extruded or impressed). Soft rounded corners.
-    - TEXTURE: Smooth, tactile, plastic or clay-like finish. No harsh outlines.`;
-  }
-  if (style === IconStyle.CYBERPUNK || style === IconStyle.FUTURISTIC_UI || style === IconStyle.HOLOGRAPHIC) {
-    return `
+    - TEXTURE: Smooth, tactile, plastic or clay-like finish. No harsh outlines.`],
+  [IconStyle.CLAYMORPHIC, `
+    - COLOR PALETTE: Soft pastels, off-whites, or low-saturation greys. Low contrast between elements.
+    - COMPOSITION: Focus on soft shadows (inner and outer) to create depth (extruded or impressed). Soft rounded corners.
+    - TEXTURE: Smooth, tactile, plastic or clay-like finish. No harsh outlines.`],
+  [IconStyle.CYBERPUNK, `
     - COLOR PALETTE: Deep dark backgrounds (Black, Midnight Blue) with neon accents (Cyan, Magenta, Electric Green).
     - COMPOSITION: Angular geometric shapes, glowing edges, tech lines, potential glitch effects.
-    - TEXTURE: Glossy, metallic, emissive (glowing) elements. High contrast.`;
-  }
-  if (style === IconStyle.PIXEL_ART) {
-    return `
+    - TEXTURE: Glossy, metallic, emissive (glowing) elements. High contrast.`],
+  [IconStyle.FUTURISTIC_UI, `
+    - COLOR PALETTE: Deep dark backgrounds (Black, Midnight Blue) with neon accents (Cyan, Magenta, Electric Green).
+    - COMPOSITION: Angular geometric shapes, glowing edges, tech lines, potential glitch effects.
+    - TEXTURE: Glossy, metallic, emissive (glowing) elements. High contrast.`],
+  [IconStyle.HOLOGRAPHIC, `
+    - COLOR PALETTE: Deep dark backgrounds (Black, Midnight Blue) with neon accents (Cyan, Magenta, Electric Green).
+    - COMPOSITION: Angular geometric shapes, glowing edges, tech lines, potential glitch effects.
+    - TEXTURE: Glossy, metallic, emissive (glowing) elements. High contrast.`],
+  [IconStyle.PIXEL_ART, `
     - COLOR PALETTE: Limited palette (16 or 32 colors). High saturation.
     - COMPOSITION: Strict pixel-grid alignment. Blocky shapes. Distinct outlines.
-    - TEXTURE: No anti-aliasing, no blur. Sharp square pixels. Retro aesthetic.`;
-  }
-  if (style === IconStyle.VINTAGE_BADGE || style === IconStyle.WOOD_CARVED || style === IconStyle.SKETCH || style === IconStyle.CHALKBOARD) {
-    return `
+    - TEXTURE: No anti-aliasing, no blur. Sharp square pixels. Retro aesthetic.`],
+  [IconStyle.VINTAGE_BADGE, `
     - COLOR PALETTE: Earth tones, desaturated colors, sepia, or monochrome (white on black for chalkboard).
     - COMPOSITION: Emblematic, centered, symmetrical. Classic badge aesthetics.
-    - TEXTURE: High texture focus (wood grain, paper grain, chalk dust, grunge/weathering).`;
-  }
-  if (style === IconStyle.GRADIENT || style === IconStyle.GLASSMORPHISM) {
-    return `
+    - TEXTURE: High texture focus (wood grain, paper grain, chalk dust, grunge/weathering).`],
+  [IconStyle.WOOD_CARVED, `
+    - COLOR PALETTE: Earth tones, desaturated colors, sepia, or monochrome (white on black for chalkboard).
+    - COMPOSITION: Emblematic, centered, symmetrical. Classic badge aesthetics.
+    - TEXTURE: High texture focus (wood grain, paper grain, chalk dust, grunge/weathering).`],
+  [IconStyle.SKETCH, `
+    - COLOR PALETTE: Earth tones, desaturated colors, sepia, or monochrome (white on black for chalkboard).
+    - COMPOSITION: Emblematic, centered, symmetrical. Classic badge aesthetics.
+    - TEXTURE: High texture focus (wood grain, paper grain, chalk dust, grunge/weathering).`],
+  [IconStyle.CHALKBOARD, `
+    - COLOR PALETTE: Earth tones, desaturated colors, sepia, or monochrome (white on black for chalkboard).
+    - COMPOSITION: Emblematic, centered, symmetrical. Classic badge aesthetics.
+    - TEXTURE: High texture focus (wood grain, paper grain, chalk dust, grunge/weathering).`],
+  [IconStyle.GRADIENT, `
     - COLOR PALETTE: Vibrant, highly saturated spectrums. Analogous color blending.
     - COMPOSITION: Fluid shapes, translucency, blurring, layered depth.
-    - TEXTURE: Glassy, smooth, ethereal. Light diffraction effects.`;
-  }
-  if (style === IconStyle.ISOMETRIC || style === IconStyle.REALISTIC || style === IconStyle.GUMMY || style === IconStyle.ORIGAMI) {
-    return `
+    - TEXTURE: Glassy, smooth, ethereal. Light diffraction effects.`],
+  [IconStyle.GLASSMORPHISM, `
+    - COLOR PALETTE: Vibrant, highly saturated spectrums. Analogous color blending.
+    - COMPOSITION: Fluid shapes, translucency, blurring, layered depth.
+    - TEXTURE: Glassy, smooth, ethereal. Light diffraction effects.`],
+  [IconStyle.ISOMETRIC, `
     - COLOR PALETTE: Realistic lighting influence. Subsurface scattering colors for gummy/glass.
     - COMPOSITION: 3D perspective (45 degrees for isometric). Focus on volume, weight, and physical properties.
-    - TEXTURE: High fidelity rendering, specular highlights, realistic shadows.`;
+    - TEXTURE: High fidelity rendering, specular highlights, realistic shadows.`],
+  [IconStyle.REALISTIC, `
+    - COLOR PALETTE: Realistic lighting influence. Subsurface scattering colors for gummy/glass.
+    - COMPOSITION: 3D perspective (45 degrees for isometric). Focus on volume, weight, and physical properties.
+    - TEXTURE: High fidelity rendering, specular highlights, realistic shadows.`],
+  [IconStyle.GUMMY, `
+    - COLOR PALETTE: Realistic lighting influence. Subsurface scattering colors for gummy/glass.
+    - COMPOSITION: 3D perspective (45 degrees for isometric). Focus on volume, weight, and physical properties.
+    - TEXTURE: High fidelity rendering, specular highlights, realistic shadows.`],
+  [IconStyle.ORIGAMI, `
+    - COLOR PALETTE: Realistic lighting influence. Subsurface scattering colors for gummy/glass.
+    - COMPOSITION: 3D perspective (45 degrees for isometric). Focus on volume, weight, and physical properties.
+    - TEXTURE: High fidelity rendering, specular highlights, realistic shadows.`],
+]);
+
+const getStyleDetails = (style: IconStyle): string => {
+  const predefined = STYLE_DETAILS_MAP.get(style);
+  if (predefined) {
+    return predefined;
   }
   
   // Default fallback for other styles (Pop Art, Kawaii, etc)
